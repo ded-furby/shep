@@ -27,6 +27,8 @@ const defaultFlags = {
   codeReview: false,
   collaboration: false,
   aspm: false,
+  bedrockIntegration: false,
+  whatsappDispatch: false,
 };
 
 /**

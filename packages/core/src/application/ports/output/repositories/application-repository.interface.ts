@@ -33,6 +33,7 @@ export interface IApplicationRepository {
         | 'lastDeployedAt'
         | 'scannerProfile'
         | 'lastScannedAt'
+        | 'bedrockEnabled'
       >
     >
   ): Promise<void>;

@@ -30,6 +30,14 @@ properties:
     type: boolean
     default: true
     description: Enable the Application Security Posture Management (ASPM) module — /aspm web routes, `shep aspm` CLI command tree, and the posture SSE stream (spec 098)
+  bedrockIntegration:
+    type: boolean
+    default: true
+    description: Enable project-bedrock memory integration UI and server actions (spec 098)
+  whatsappDispatch:
+    type: boolean
+    default: false
+    description: Enable WhatsApp-native task dispatch and interactive control (spec 101)
 required:
   - envDeploy
   - debug
@@ -38,4 +46,6 @@ required:
   - codeReview
   - collaboration
   - aspm
+  - bedrockIntegration
+  - whatsappDispatch
 description: Feature flag toggles for runtime feature control

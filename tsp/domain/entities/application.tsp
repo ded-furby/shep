@@ -118,4 +118,7 @@ model Application extends SoftDeletableEntity {
 
   @doc("ASPM: timestamp of the last completed scan run (any status) for this application")
   lastScannedAt?: utcDateTime;
+
+  @doc("Whether project-bedrock memory integration is enabled for this application")
+  bedrockEnabled: boolean = false;
 }

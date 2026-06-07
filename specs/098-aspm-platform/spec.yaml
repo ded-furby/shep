@@ -243,9 +243,12 @@ phase11Decisions:
     resolved: true
     answer: "Keep as additive — demoted to 'Upload existing report' inside the new Scan dialog"
     rationale: "User directive. CI pipelines already produce SARIF and shouldn't be blocked; the upload affordance survives but is no longer the primary UX."
-
 rejectionFeedback:
   - iteration: 1
     message: "hi this feature behind feature flag"
     phase: "merge"
     timestamp: "2026-05-20T11:12:21.309Z"
+  - iteration: 2
+    message: "Resolve merge conflicts"
+    phase: "merge"
+    timestamp: "2026-06-07T13:13:22.101Z"

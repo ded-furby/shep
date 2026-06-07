@@ -20,6 +20,8 @@ export interface FeatureFlagsState {
   codeReview: boolean;
   collaboration: boolean;
   aspm: boolean;
+  bedrockIntegration: boolean;
+  whatsappDispatch: boolean;
 }
 
 export function getFeatureFlags(): FeatureFlagsState {
@@ -35,6 +37,8 @@ export function getFeatureFlags(): FeatureFlagsState {
           codeReview: flags.codeReview,
           collaboration: flags.collaboration,
           aspm: flags.aspm,
+          bedrockIntegration: flags.bedrockIntegration,
+          whatsappDispatch: flags.whatsappDispatch,
         };
       }
     }
@@ -65,6 +69,8 @@ export function getFeatureFlags(): FeatureFlagsState {
       process.env.NEXT_PUBLIC_FLAG_ASPM !== undefined
         ? isEnabled(process.env.NEXT_PUBLIC_FLAG_ASPM)
         : true,
+    bedrockIntegration: isEnabled(process.env.NEXT_PUBLIC_FLAG_BEDROCK_INTEGRATION),
+    whatsappDispatch: isEnabled(process.env.NEXT_PUBLIC_FLAG_WHATSAPP_DISPATCH),
   };
 }
 
@@ -117,5 +123,11 @@ export const featureFlags = {
   },
   get aspm() {
     return getFeatureFlags().aspm;
+  },
+  get bedrockIntegration() {
+    return getFeatureFlags().bedrockIntegration;
+  },
+  get whatsappDispatch() {
+    return getFeatureFlags().whatsappDispatch;
   },
 } as const;

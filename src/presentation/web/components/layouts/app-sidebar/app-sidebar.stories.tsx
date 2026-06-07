@@ -15,6 +15,8 @@ const defaultFeatureFlags = {
   codeReview: false,
   collaboration: false,
   aspm: false,
+  bedrockIntegration: false,
+  whatsappDispatch: false,
 };
 
 const meta: Meta<typeof AppSidebar> = {

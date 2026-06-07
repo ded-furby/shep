@@ -91,6 +91,18 @@ import { SQLiteAgentGraphOverrideRepository } from '../../repositories/sqlite-ag
 import type { ICustomAgentRepository } from '../../../application/ports/output/repositories/custom-agent-repository.interface.js';
 import { SQLiteCustomAgentRepository } from '../../repositories/sqlite-custom-agent.repository.js';
 
+// Contributor onboarding (feature 097) repositories
+import type { IContributorRepository } from '../../../application/ports/output/repositories/contributor-repository.interface.js';
+import { SQLiteContributorRepository } from '../../repositories/sqlite-contributor.repository.js';
+import type { IRecognitionEventRepository } from '../../../application/ports/output/repositories/recognition-event-repository.interface.js';
+import { SQLiteRecognitionEventRepository } from '../../repositories/sqlite-recognition-event.repository.js';
+
+// SDLC Kanban Board (feature sdlc-board) repositories
+import type { ISdlcTaskRepository } from '../../../application/ports/output/repositories/sdlc-task-repository.interface.js';
+import { SQLiteSdlcTaskRepository } from '../../repositories/sqlite-sdlc-task.repository.js';
+import type { ISdlcSubTaskRepository } from '../../../application/ports/output/repositories/sdlc-subtask-repository.interface.js';
+import { SQLiteSdlcSubTaskRepository } from '../../repositories/sqlite-sdlc-subtask.repository.js';
+
 /**
  * Register all SQLite-backed repositories.
  *
@@ -274,5 +286,22 @@ export function registerRepositories(container: DependencyContainer): void {
   });
   container.register<ICustomAgentRepository>('ICustomAgentRepository', {
     useFactory: (c) => new SQLiteCustomAgentRepository(c.resolve<Database.Database>('Database')),
+  });
+
+  // ─── Contributor onboarding (feature 097) repositories ────────────────
+  container.register<IContributorRepository>('IContributorRepository', {
+    useFactory: (c) => new SQLiteContributorRepository(c.resolve<Database.Database>('Database')),
+  });
+  container.register<IRecognitionEventRepository>('IRecognitionEventRepository', {
+    useFactory: (c) =>
+      new SQLiteRecognitionEventRepository(c.resolve<Database.Database>('Database')),
+  });
+
+  // ─── SDLC Kanban Board (feature sdlc-board) repositories ──────────────
+  container.register<ISdlcTaskRepository>('ISdlcTaskRepository', {
+    useFactory: (c) => new SQLiteSdlcTaskRepository(c.resolve<Database.Database>('Database')),
+  });
+  container.register<ISdlcSubTaskRepository>('ISdlcSubTaskRepository', {
+    useFactory: (c) => new SQLiteSdlcSubTaskRepository(c.resolve<Database.Database>('Database')),
   });
 }

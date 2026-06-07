@@ -75,6 +75,10 @@ properties:
     type: string
     format: date-time
     description: "ASPM: timestamp of the last completed scan run (any status) for this application"
+  bedrockEnabled:
+    type: boolean
+    default: false
+    description: Whether project-bedrock memory integration is enabled for this application
 required:
   - name
   - slug
@@ -83,6 +87,7 @@ required:
   - additionalPaths
   - status
   - setupComplete
+  - bedrockEnabled
 allOf:
   - $ref: SoftDeletableEntity.yaml
 description: A persistent AI-powered application workspace

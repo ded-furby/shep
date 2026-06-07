@@ -691,6 +691,67 @@ export type FeatureFlags = {
    * Enable the Application Security Posture Management (ASPM) module — /aspm web routes, `shep aspm` CLI command tree, and the posture SSE stream (spec 098)
    */
   aspm: boolean;
+  /**
+   * Enable project-bedrock memory integration UI and server actions (spec 098)
+   */
+  bedrockIntegration: boolean;
+  /**
+   * Enable WhatsApp-native task dispatch and interactive control (spec 101)
+   */
+  whatsappDispatch: boolean;
+};
+export enum WhatsAppAdapterKind {
+  Baileys = 'baileys',
+  CloudApi = 'cloud-api',
+}
+export enum WhatsAppConnectionStatus {
+  Disconnected = 'disconnected',
+  Connecting = 'connecting',
+  AwaitingScan = 'awaiting-scan',
+  Connected = 'connected',
+  Error = 'error',
+}
+
+/**
+ * WhatsApp integration configuration (spec 101)
+ */
+export type WhatsAppConfig = {
+  /**
+   * Whether the WhatsApp integration is active (default: false)
+   */
+  enabled: boolean;
+  /**
+   * Which messaging adapter backs the gateway (default: baileys)
+   */
+  adapter: WhatsAppAdapterKind;
+  /**
+   * Linked WhatsApp number in E.164 form (the account shep speaks AS)
+   */
+  linkedNumber?: string;
+  /**
+   * Last observed connection status (runtime; not user-edited)
+   */
+  status?: WhatsAppConnectionStatus;
+  /**
+   * E.164 numbers authorized to dispatch tasks; empty means only the linked number
+   */
+  allowedNumbers?: string[];
+  /**
+   * Cloud API: phone number ID from the Meta app dashboard
+   */
+  cloudApiPhoneNumberId?: string;
+  /**
+   * Cloud API: permanent access token (stored in the settings DB)
+   */
+  cloudApiAccessToken?: string;
+  /**
+   * Cloud API: webhook verify token (echoed during webhook setup)
+   */
+  cloudApiVerifyToken?: string;
+  /**
+   * Cloud API: app secret used to verify inbound webhook signatures
+   */
+  cloudApiAppSecret?: string;
 };
 
 /**
@@ -809,6 +870,10 @@ export type Settings = BaseEntity & {
    * Default landing page when opening the web UI (default: control-center)
    */
   defaultHomePage?: DefaultHomePage;
+  /**
+   * WhatsApp integration configuration (optional, defaults applied at runtime)
+   */
+  whatsapp?: WhatsAppConfig;
 };
 export enum SupervisorScopeType {
   global = 'global',
@@ -1281,6 +1346,10 @@ export type Feature = SoftDeletableEntity & {
    * Files attached by the user when creating or messaging this feature
    */
   attachments?: Attachment[];
+  /**
+   * Whether project-bedrock memory integration is enabled for this feature worktree (defaults to false in persistence)
+   */
+  bedrockEnabled?: boolean;
 };
 
 /**
@@ -2102,6 +2171,10 @@ export type Application = SoftDeletableEntity & {
    * ASPM: timestamp of the last completed scan run (any status) for this application
    */
   lastScannedAt?: any;
+  /**
+   * Whether project-bedrock memory integration is enabled for this application
+   */
+  bedrockEnabled: boolean;
 };
 
 /**
@@ -2128,6 +2201,10 @@ export type Repository = SoftDeletableEntity & {
    * Original upstream URL when isFork is true (normalized: lowercase, no .git suffix)
    */
   upstreamUrl?: string;
+  /**
+   * Whether project-bedrock memory integration is enabled for this repository (defaults to false in persistence)
+   */
+  bedrockEnabled?: boolean;
 };
 export enum EstimateType {
   None = 'None',
@@ -3600,6 +3677,169 @@ export type ScanRun = BaseEntity & {
    */
   findingsCount: number;
 };
+export enum ContributorLane {
+  Docs = 'docs',
+  Agents = 'agents',
+  Ui = 'ui',
+  Cli = 'cli',
+  Infra = 'infra',
+}
+export enum ContributorLevel {
+  User = 'user',
+  Contributor = 'contributor',
+  Core = 'core',
+  Maintainer = 'maintainer',
+}
+
+/**
+ * External OSS contributor to a repository Shep is helping run
+ */
+export type Contributor = BaseEntity & {
+  /**
+   * GitHub login (e.g., 'octocat') — unique across contributors
+   */
+  githubLogin: string;
+  /**
+   * Display name — public profile name on GitHub if available
+   */
+  displayName?: string;
+  /**
+   * Avatar URL from GitHub's public profile
+   */
+  avatarUrl?: string;
+  /**
+   * Primary lane the contributor works in (set by classify-into-lane or manually)
+   */
+  lane?: ContributorLane;
+  /**
+   * Position on the contributor ladder
+   */
+  level: ContributorLevel;
+  /**
+   * ISO timestamp of the contributor's first interaction (first PR or issue)
+   */
+  firstContributionAt: any;
+  /**
+   * ISO timestamp of the contributor's most recent interaction
+   */
+  lastContributionAt: any;
+  /**
+   * Number of merged PRs authored by this contributor in this repository
+   */
+  prCount: number;
+  /**
+   * Number of accepted issues opened by this contributor in this repository
+   */
+  issueCount: number;
+};
+export enum RecognitionKind {
+  FirstPR = 'firstPR',
+  NthPR = 'nthPR',
+  FirstIssue = 'firstIssue',
+  MonthlyShoutout = 'monthlyShoutout',
+}
+
+/**
+ * Durable record that a contributor was recognized for a specific contribution
+ */
+export type RecognitionEvent = BaseEntity & {
+  /**
+   * Contributor this recognition event belongs to
+   */
+  contributorId: UUID;
+  /**
+   * Kind of recognition
+   */
+  kind: RecognitionKind;
+  /**
+   * ISO timestamp when the recognition was awarded
+   */
+  occurredAt: any;
+  /**
+   * PR number for PR-bound kinds (FirstPR, NthPR); 0 for non-PR kinds
+   */
+  prNumber: number;
+  /**
+   * Identifier of the monthly recap artifact when kind = MonthlyShoutout
+   */
+  monthRecapId?: string;
+};
+
+/**
+ * A first-class persisted SDLC task within a Feature (epic) tracked on the SDLC Board
+ */
+export type SdlcTask = BaseEntity & {
+  /**
+   * FK to the parent Feature (epic) that owns this task
+   */
+  featureId: string;
+  /**
+   * Stable idempotency key within the feature (e.g. 'task-1'); unique per featureId
+   */
+  taskKey: string;
+  /**
+   * Human-readable title of the task shown on the kanban card
+   */
+  title: string;
+  /**
+   * Optional detailed description or acceptance criteria for the task
+   */
+  description?: string;
+  /**
+   * Current kanban status of the task (Todo, WIP, Review, Done)
+   */
+  status: TaskState;
+  /**
+   * Manual sort order within the column (float64 for gap-free insertion)
+   */
+  sortOrder: float64;
+  /**
+   * Git branch where implementation work for this task occurs
+   */
+  branch?: string;
+  /**
+   * taskKeys within the same feature that this task depends on
+   */
+  dependsOnKeys?: string[];
+  /**
+   * ID of the agent run executing or that last executed this task
+   */
+  agentRunId?: string;
+};
+
+/**
+ * A persisted granular sub-task step within an SdlcTask, tracked on the SDLC Board
+ */
+export type SdlcSubTask = BaseEntity & {
+  /**
+   * FK to the parent SdlcTask that owns this sub-task
+   */
+  taskId: string;
+  /**
+   * Denormalized FK to the parent Feature for efficient board-level queries
+   */
+  featureId: string;
+  /**
+   * Stable idempotency key within the task (e.g. 'subtask-1'); unique per taskId
+   */
+  subTaskKey: string;
+  /**
+   * Human-readable name of the sub-task step shown in the card progress list
+   */
+  name: string;
+  /**
+   * Optional additional detail or acceptance criteria for this sub-task
+   */
+  description?: string;
+  /**
+   * Current execution status of this sub-task (Todo, WIP, Review, Done)
+   */
+  status: TaskState;
+  /**
+   * Manual sort order within the parent task (float64 for gap-free insertion)
+   */
+  sortOrder: float64;
+};
 
 /**
  * Single installation suggestion for a tool
@@ -3864,6 +4104,117 @@ export type OwnershipPath = {
    * Source of the mapping (yaml | ui)
    */
   source: string;
+};
+
+/**
+ * Health status for a single bedrock prerequisite tier
+ */
+export type BedrockTierStatus = {
+  /**
+   * Name of the tier being checked (e.g. python, pipx, bedrock)
+   */
+  tier: string;
+  /**
+   * Status of this tier: ok, missing, or error
+   */
+  status: 'ok' | 'missing' | 'error';
+  /**
+   * Optional human-readable detail (e.g. detected version)
+   */
+  detail?: string;
+  /**
+   * Optional remediation hint shown to the user when status is missing or error
+   */
+  remediation?: string;
+};
+
+/**
+ * Aggregate health report for the bedrock prerequisite chain
+ */
+export type BedrockHealth = {
+  /**
+   * Health of the Python interpreter prerequisite
+   */
+  python: BedrockTierStatus;
+  /**
+   * Health of the pipx package manager prerequisite
+   */
+  pipx: BedrockTierStatus;
+  /**
+   * Health of the bedrock binary prerequisite
+   */
+  bedrock: BedrockTierStatus;
+  /**
+   * Rolled-up overall status across all three tiers
+   */
+  overall: 'ok' | 'missing' | 'error';
+};
+export enum BedrockTargetKind {
+  Application = 'application',
+  Repository = 'repository',
+  Feature = 'feature',
+}
+
+/**
+ * Typed reference to a bedrock-capable entity (kind + id)
+ */
+export type BedrockTargetRef = {
+  /**
+   * Which kind of entity owns the bedrock memory
+   */
+  kind: BedrockTargetKind;
+  /**
+   * Identifier of the owning entity (Application.id, Repository.id, or Feature.id)
+   */
+  id: string;
+};
+
+/**
+ * One file in the bedrock memory store
+ */
+export type BedrockMemoryFile = {
+  /**
+   * Path of the file relative to the target's worktree (forward slashes)
+   */
+  path: string;
+  /**
+   * File size in bytes
+   */
+  sizeBytes: bigint;
+  /**
+   * UTC timestamp of the most recent on-disk modification
+   */
+  modifiedAt: any;
+  /**
+   * Optional short UTF-8 preview of the file contents (truncated)
+   */
+  preview?: string;
+};
+
+/**
+ * Snapshot of the on-disk bedrock memory store at a target worktree
+ */
+export type BedrockMemorySnapshot = {
+  /**
+   * Absolute path to the worktree that was probed
+   */
+  cwd: string;
+  /**
+   * Whether a `.bedrock/` directory exists at cwd
+   */
+  present: boolean;
+  /**
+   * All bedrock memory files discovered at cwd
+   */
+  files: BedrockMemoryFile[];
+  /**
+   * Total size in bytes of all bedrock memory files combined
+   */
+  totalBytes: bigint;
+  /**
+   * UTC timestamp of the most recently modified bedrock memory file (if any)
+   */
+  mostRecentlyModifiedAt?: any;
 };
 export enum AgentStatus {
   Idle = 'Idle',
@@ -4804,6 +5155,38 @@ export type CustomAgent = BaseEntity & {
    */
   createdBy: string;
 };
+export enum ContributionDifficulty {
+  GoodFirst = 'goodFirst',
+  Easy = 'easy',
+  Medium = 'medium',
+  Hard = 'hard',
+}
+
+/**
+ * Structured output produced by the contributor-onboarding custom agent
+ */
+export type ContributorOnboardingAgentOutput = {
+  /**
+   * Lane assignment — must match ContributorLane enum verbatim
+   */
+  lane: ContributorLane;
+  /**
+   * Difficulty rating — must match ContributionDifficulty enum verbatim
+   */
+  difficulty: ContributionDifficulty;
+  /**
+   * Markdown checklist of acceptance criteria; each line begins with '- [ ] '
+   */
+  acceptanceCriteria: string;
+  /**
+   * Suggested labels to apply; MUST include lane:<lane> and difficulty:<difficulty>
+   */
+  suggestedLabels: string[];
+  /**
+   * Optional welcome comment body — present only when difficulty === goodFirst
+   */
+  welcomeComment?: string;
+};
 
 /**
  * A selectable option within a PRD questionnaire question
@@ -4898,6 +5281,10 @@ export enum InteractiveSessionEventType {
   Stopped = 'interactive_session_stopped',
   Error = 'interactive_session_error',
 }
+export enum WhatsAppThreadTargetKind {
+  Feature = 'feature',
+  Application = 'application',
+}
 export enum SlaState {
   Healthy = 'Healthy',
   AtRisk = 'AtRisk',
@@ -4908,6 +5295,21 @@ export enum AssetType {
   Service = 'Service',
   ApiAsset = 'ApiAsset',
   CloudEnvironment = 'CloudEnvironment',
+}
+export enum BedrockLifecycleAction {
+  Init = 'init',
+  Sync = 'sync',
+  Ship = 'ship',
+}
+export enum RecapChannel {
+  File = 'file',
+  Discord = 'discord',
+  GithubDiscussion = 'githubDiscussion',
+}
+export enum DiagnosticStatus {
+  Ok = 'ok',
+  Warn = 'warn',
+  Fail = 'fail',
 }
 export enum AgentFeature {
   sessionResume = 'session-resume',

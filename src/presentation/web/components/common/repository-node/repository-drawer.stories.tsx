@@ -98,6 +98,8 @@ function WithGitOpsTemplate({ data }: { data: RepositoryNodeData }) {
     codeReview: false,
     collaboration: false,
     aspm: false,
+    bedrockIntegration: false,
+    whatsappDispatch: false,
   };
 
   return (

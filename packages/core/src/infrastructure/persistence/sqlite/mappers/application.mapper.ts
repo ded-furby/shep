@@ -47,6 +47,7 @@ export interface ApplicationRow {
   business_unit: string | null;
   scanner_profile_json: string;
   last_scanned_at: number | null;
+  bedrock_enabled: number;
   created_at: number;
   updated_at: number;
   deleted_at: number | null;
@@ -108,6 +109,7 @@ export function toDatabase(app: Application): ApplicationRow {
       app.lastScannedAt !== undefined && app.lastScannedAt !== null
         ? dateOrNumberToMs(app.lastScannedAt)
         : null,
+    bedrock_enabled: app.bedrockEnabled ? 1 : 0,
     created_at: dateOrNumberToMs(app.createdAt),
     updated_at: dateOrNumberToMs(app.updatedAt),
     deleted_at: app.deletedAt ? dateOrNumberToMs(app.deletedAt) : null,
@@ -151,6 +153,7 @@ export function fromDatabase(row: ApplicationRow): Application {
       row.last_scanned_at !== null && row.last_scanned_at !== undefined
         ? new Date(row.last_scanned_at)
         : undefined,
+    bedrockEnabled: row.bedrock_enabled === 1,
     createdAt: new Date(row.created_at),
     updatedAt: new Date(row.updated_at),
     deletedAt: row.deleted_at ? new Date(row.deleted_at) : undefined,

@@ -76,6 +76,8 @@ describe('updateSettings', () => {
         codeReview: false,
         collaboration: false,
         aspm: false,
+        bedrockIntegration: false,
+        whatsappDispatch: false,
       },
     };
     updateSettings(updated);

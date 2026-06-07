@@ -49,3 +49,7 @@ import "./pm-audit-log.tsp";
 import "./operation-log-entry.tsp";
 import "./code-review.tsp";
 import "./aspm/index.tsp";
+import "./contributor.tsp";
+import "./recognition-event.tsp";
+import "./sdlc-task.tsp";
+import "./sdlc-subtask.tsp";

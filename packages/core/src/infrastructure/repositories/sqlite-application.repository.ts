@@ -29,6 +29,7 @@ export class SQLiteApplicationRepository implements IApplicationRepository {
         last_deployed_at,
         criticality, exposure, data_classification, business_unit,
         scanner_profile_json, last_scanned_at,
+        bedrock_enabled,
         created_at, updated_at, deleted_at
       ) VALUES (
         @id, @name, @slug, @description, @repository_path, @additional_paths,
@@ -38,6 +39,7 @@ export class SQLiteApplicationRepository implements IApplicationRepository {
         @last_deployed_at,
         @criticality, @exposure, @data_classification, @business_unit,
         @scanner_profile_json, @last_scanned_at,
+        @bedrock_enabled,
         @created_at, @updated_at, @deleted_at
       )
     `);
@@ -99,6 +101,7 @@ export class SQLiteApplicationRepository implements IApplicationRepository {
         | 'businessUnit'
         | 'scannerProfile'
         | 'lastScannedAt'
+        | 'bedrockEnabled'
       >
     >
   ): Promise<void> {
@@ -191,6 +194,10 @@ export class SQLiteApplicationRepository implements IApplicationRepository {
       values.push(
         fields.lastScannedAt instanceof Date ? fields.lastScannedAt.getTime() : fields.lastScannedAt
       );
+    }
+    if (fields.bedrockEnabled !== undefined) {
+      setClauses.push('bedrock_enabled = ?');
+      values.push(fields.bedrockEnabled ? 1 : 0);
     }
 
     values.push(id);

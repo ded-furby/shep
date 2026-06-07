@@ -24,6 +24,7 @@ import type {
   ApprovalGateDefaults,
   FeatureFlags,
   SkillInjectionConfig,
+  WhatsAppConfig,
 } from '../generated/output';
 import {
   AgentType,
@@ -32,6 +33,7 @@ import {
   EditorType,
   SkillSourceType,
   TerminalType,
+  WhatsAppAdapterKind,
 } from '../generated/output';
 
 /**
@@ -200,6 +202,12 @@ export function createDefaultSettings(): Settings {
         source: 'anthropics/claude-code',
         remoteSkillName: 'frontend-design',
       },
+      {
+        name: 'remotion-best-practices',
+        type: SkillSourceType.Remote,
+        source: 'remotion-dev/skills',
+        remoteSkillName: 'remotion-best-practices',
+      },
     ],
   };
 
@@ -222,6 +230,13 @@ export function createDefaultSettings(): Settings {
     codeReview: true,
     collaboration: true,
     aspm: true,
+    bedrockIntegration: true,
+    whatsappDispatch: false,
+  };
+
+  const whatsapp: WhatsAppConfig = {
+    enabled: false,
+    adapter: WhatsAppAdapterKind.Baileys,
   };
 
   return {
@@ -234,6 +249,7 @@ export function createDefaultSettings(): Settings {
     notifications,
     workflow,
     featureFlags,
+    whatsapp,
     defaultHomePage: DefaultHomePage.ControlCenter,
     onboardingComplete: false,
     createdAt: now,

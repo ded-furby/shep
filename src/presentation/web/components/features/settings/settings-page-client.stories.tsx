@@ -41,6 +41,8 @@ export const AllSections: Story = {
         codeReview: false,
         collaboration: false,
         aspm: false,
+        bedrockIntegration: false,
+        whatsappDispatch: false,
       },
     },
     shepHome: '/opt/shep',

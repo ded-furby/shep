@@ -57,6 +57,8 @@ const defaultFlags = {
   codeReview: false,
   collaboration: false,
   aspm: false,
+  bedrockIntegration: false,
+  whatsappDispatch: false,
 };
 
 function renderShell(children: React.ReactNode) {

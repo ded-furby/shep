@@ -57,6 +57,7 @@ import { registerDeployment } from './modules/register-deployment.js';
 import { registerUseCases } from './modules/register-use-cases.js';
 import { registerInteractive } from './modules/register-interactive.js';
 import { registerAspm } from './modules/register-aspm.js';
+import { registerWhatsApp } from './modules/register-whatsapp.js';
 
 let _initialized = false;
 
@@ -92,6 +93,7 @@ export async function initializeContainer(): Promise<typeof container> {
   registerUseCases(container);
   registerInteractive(container);
   registerAspm(container);
+  registerWhatsApp(container);
 
   // ─── Eager deployment service ────────────────────────────────────────────
   // DeploymentService needs the database and calls `recoverAll()` at startup,
